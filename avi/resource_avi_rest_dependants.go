@@ -2147,7 +2147,7 @@ func ResourceAppSignatureConfigSchema() *schema.Resource {
 			"app_signature_sync_interval": {
 				Type:         schema.TypeString,
 				Optional:     true,
-				Default:      "1440",
+				Default:      "60",
 				ValidateFunc: validateInteger,
 			},
 		},
