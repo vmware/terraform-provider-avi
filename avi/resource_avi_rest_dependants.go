@@ -31414,7 +31414,7 @@ func ResourceRemoteControllerSchema() *schema.Resource {
 			"enabled": {
 				Type:         schema.TypeString,
 				Optional:     true,
-				Default:      "false",
+				Computed:     true,
 				ValidateFunc: validateBool,
 			},
 			"password": {
