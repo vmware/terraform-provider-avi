@@ -39288,11 +39288,6 @@ func ResourceSingleLicenseSchema() *schema.Resource {
 				Optional: true,
 				Elem:     &schema.Schema{Type: schema.TypeString},
 			},
-			"license_token": {
-				Type:     schema.TypeString,
-				Optional: true,
-				Computed: true,
-			},
 			"license_token_hash": {
 				Type:     schema.TypeString,
 				Optional: true,
