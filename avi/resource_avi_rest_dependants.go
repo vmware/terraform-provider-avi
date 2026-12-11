@@ -14408,6 +14408,12 @@ func ResourceEventDetailsSchema() *schema.Resource {
 				Computed: true,
 				Elem:     ResourceSeObjsyncPeerDownDetailsSchema(),
 			},
+			"se_old_hw_event_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceSeOldHwEventDetailsSchema(),
+			},
 			"se_pcap_mode_event_details": {
 				Type:     schema.TypeSet,
 				Optional: true,
@@ -36349,6 +36355,28 @@ func ResourceSeObjsyncPeerDownDetailsSchema() *schema.Resource {
 	}
 }
 
+func ResourceSeOldHwEventDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"description": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"se_name": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"se_ref": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
 func ResourceSePcapModeEventDetailsSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
@@ -37935,6 +37963,11 @@ func ResourceSecureChannelTokenSchema() *schema.Resource {
 			"name": {
 				Type:     schema.TypeString,
 				Required: true,
+			},
+			"purpose": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
 			},
 			"uuid": {
 				Type:     schema.TypeString,
