@@ -5468,6 +5468,11 @@ func ResourceCRSDeploymentFailureSchema() *schema.Resource {
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
 			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
+			},
 			"message": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -5484,6 +5489,11 @@ func ResourceCRSDeploymentSuccessSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
+			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
 			},
 		},
 	}
@@ -5523,6 +5533,11 @@ func ResourceCRSUpdateDetailsSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
+			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
 			},
 		},
 	}
