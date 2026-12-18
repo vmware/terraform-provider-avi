@@ -5468,6 +5468,11 @@ func ResourceCRSDeploymentFailureSchema() *schema.Resource {
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
 			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
+			},
 			"message": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -5484,6 +5489,11 @@ func ResourceCRSDeploymentSuccessSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
+			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
 			},
 		},
 	}
@@ -5523,6 +5533,11 @@ func ResourceCRSUpdateDetailsSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
+			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
 			},
 		},
 	}
@@ -9736,6 +9751,12 @@ func ResourceControllerSizingLimitsSchema() *schema.Resource {
 				ValidateFunc: validateInteger,
 			},
 			"num_geodb_records": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"num_ip_reputation_records": {
 				Type:         schema.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -14407,6 +14428,12 @@ func ResourceEventDetailsSchema() *schema.Resource {
 				Optional: true,
 				Computed: true,
 				Elem:     ResourceSeObjsyncPeerDownDetailsSchema(),
+			},
+			"se_old_hw_event_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceSeOldHwEventDetailsSchema(),
 			},
 			"se_pcap_mode_event_details": {
 				Type:     schema.TypeSet,
@@ -36349,6 +36376,28 @@ func ResourceSeObjsyncPeerDownDetailsSchema() *schema.Resource {
 	}
 }
 
+func ResourceSeOldHwEventDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"description": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"se_name": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"se_ref": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
 func ResourceSePcapModeEventDetailsSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
@@ -37935,6 +37984,11 @@ func ResourceSecureChannelTokenSchema() *schema.Resource {
 			"name": {
 				Type:     schema.TypeString,
 				Required: true,
+			},
+			"purpose": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
 			},
 			"uuid": {
 				Type:     schema.TypeString,
