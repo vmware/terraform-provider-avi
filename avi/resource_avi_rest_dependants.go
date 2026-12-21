@@ -2142,7 +2142,7 @@ func ResourceAppSignatureConfigSchema() *schema.Resource {
 			"app_signature_sync_interval": {
 				Type:         schema.TypeString,
 				Optional:     true,
-				Default:      "1440",
+				Default:      "60",
 				ValidateFunc: validateInteger,
 			},
 		},
@@ -5463,6 +5463,11 @@ func ResourceCRSDeploymentFailureSchema() *schema.Resource {
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
 			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
+			},
 			"message": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -5479,6 +5484,11 @@ func ResourceCRSDeploymentSuccessSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
+			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
 			},
 		},
 	}
@@ -5518,6 +5528,11 @@ func ResourceCRSUpdateDetailsSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
+			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
 			},
 		},
 	}
