@@ -4,7 +4,7 @@ go 1.26.7
 
 require (
 	github.com/hashicorp/terraform-plugin-sdk/v2 v2.20.0
-	github.com/vmware/alb-sdk v0.0.0-20261217070310-36c6b733f396
+	github.com/vmware/alb-sdk v0.0.0-20261218092840-270a879e4d67
 )
 
 require (
