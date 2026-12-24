@@ -296,6 +296,10 @@ func dataSourceAviControllerProperties() *schema.Resource {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
+			"oidc_controller_client_secret_job_period": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"permission_scoped_shared_admin_networks": {
 				Type:     schema.TypeString,
 				Computed: true,
