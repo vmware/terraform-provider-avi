@@ -89,6 +89,11 @@ func dataSourceAviControllerProperties() *schema.Resource {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
+			"clock_skew_config": {
+				Type:     schema.TypeSet,
+				Computed: true,
+				Elem:     ResourceClockSkewToleranceConfigSchema(),
+			},
 			"cloud_discovery_interval": {
 				Type:     schema.TypeString,
 				Computed: true,
@@ -288,6 +293,10 @@ func dataSourceAviControllerProperties() *schema.Resource {
 				Computed: true,
 			},
 			"max_threads_cc_vip_bg_worker": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
+			"oidc_controller_client_secret_job_period": {
 				Type:     schema.TypeString,
 				Computed: true,
 			},

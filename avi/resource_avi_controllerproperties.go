@@ -129,6 +129,12 @@ func ResourceControllerPropertiesSchema() map[string]*schema.Schema {
 			Default:      "60",
 			ValidateFunc: validateInteger,
 		},
+		"clock_skew_config": {
+			Type:     schema.TypeSet,
+			Optional: true,
+			Computed: true,
+			Elem:     ResourceClockSkewToleranceConfigSchema(),
+		},
 		"cloud_discovery_interval": {
 			Type:         schema.TypeString,
 			Optional:     true,
@@ -427,6 +433,12 @@ func ResourceControllerPropertiesSchema() map[string]*schema.Schema {
 			Type:         schema.TypeString,
 			Optional:     true,
 			Default:      "20",
+			ValidateFunc: validateInteger,
+		},
+		"oidc_controller_client_secret_job_period": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Default:      "24",
 			ValidateFunc: validateInteger,
 		},
 		"permission_scoped_shared_admin_networks": {

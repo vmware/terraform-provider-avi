@@ -1189,7 +1189,19 @@ func ResourceAnomalyEventDetailsSchema() *schema.Resource {
 func ResourceApiConfigLimitsSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
+			"num_api_paths": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
 			"num_api_paths_per_policy": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"num_api_schemas": {
 				Type:         schema.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -2130,7 +2142,7 @@ func ResourceAppSignatureConfigSchema() *schema.Resource {
 			"app_signature_sync_interval": {
 				Type:         schema.TypeString,
 				Optional:     true,
-				Default:      "1440",
+				Default:      "60",
 				ValidateFunc: validateInteger,
 			},
 		},
@@ -5451,6 +5463,11 @@ func ResourceCRSDeploymentFailureSchema() *schema.Resource {
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
 			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
+			},
 			"message": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -5467,6 +5484,11 @@ func ResourceCRSDeploymentSuccessSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
+			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
 			},
 		},
 	}
@@ -5506,6 +5528,11 @@ func ResourceCRSUpdateDetailsSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     ResourceCRSDetailsSchema(),
+			},
+			"crs_train": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CRS",
 			},
 		},
 	}
@@ -6056,6 +6083,91 @@ func ResourceChildProcessInfoSchema() *schema.Resource {
 	}
 }
 
+func ResourceClfPoolSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"health_monitor_refs": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+			},
+			"lb_algorithm": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "LB_ALGORITHM_ROUND_ROBIN",
+			},
+			"log_format": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CLF_LOG_FORMAT_SYSLOG_OCTET",
+			},
+			"name": {
+				Type:     schema.TypeString,
+				Required: true,
+			},
+			"pki_profile_ref": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"priority": {
+				Type:         schema.TypeString,
+				Required:     true,
+				ValidateFunc: validateInteger,
+			},
+			"replicate": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "false",
+				ValidateFunc: validateBool,
+			},
+			"servers": {
+				Type:     schema.TypeList,
+				Required: true,
+				Elem:     ResourceClfServerSchema(),
+			},
+			"ssl_key_and_certificate_ref": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"ssl_profile_ref": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"transport": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "CLF_TRANSPORT_TCP",
+			},
+		},
+	}
+}
+
+func ResourceClfServerSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"enabled": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "true",
+				ValidateFunc: validateBool,
+			},
+			"ip_addr": {
+				Type:     schema.TypeSet,
+				Required: true,
+				Elem:     ResourceIpAddrSchema(),
+			},
+			"port": {
+				Type:         schema.TypeString,
+				Required:     true,
+				ValidateFunc: validateInteger,
+			},
+		},
+	}
+}
+
 func ResourceClientCertAuthSettingsSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
@@ -6255,6 +6367,25 @@ func ResourceClientLogStreamingFormatSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     &schema.Schema{Type: schema.TypeString},
+			},
+		},
+	}
+}
+
+func ResourceClockSkewToleranceConfigSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"enabled": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "true",
+				ValidateFunc: validateBool,
+			},
+			"skew_tolerance": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "30",
+				ValidateFunc: validateInteger,
 			},
 		},
 	}
@@ -8432,6 +8563,18 @@ func ResourceConnectionLogSchema() *schema.Resource {
 				Optional: true,
 				Computed: true,
 			},
+			"msg_lb_stats": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceMsgLbStatsSchema(),
+			},
+			"msg_lb_txn": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceMsgLbTransactionLogSchema(),
+			},
 			"mss": {
 				Type:         schema.TypeString,
 				Required:     true,
@@ -9597,6 +9740,12 @@ func ResourceControllerSizingLimitsSchema() *schema.Resource {
 				ValidateFunc: validateInteger,
 			},
 			"num_east_west_virtualservices": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"num_geodb_records": {
 				Type:         schema.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -13951,6 +14100,36 @@ func ResourceEventDetailsSchema() *schema.Resource {
 				Computed: true,
 				Elem:     ResourceOCISetupSchema(),
 			},
+			"oidc_bearer_auth_failed_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceOIDCBearerAuthFailedDetailsSchema(),
+			},
+			"oidc_client_auth_rejected_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceOIDCClientAuthRejectedDetailsSchema(),
+			},
+			"oidc_client_secret_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceOIDCClientSecretDetailsSchema(),
+			},
+			"oidc_idp_unreachable_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceOIDCIdPUnreachableDetailsSchema(),
+			},
+			"oidc_session_terminated_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceOIDCSessionTerminatedDetailsSchema(),
+			},
 			"os_api_ver_check_failure": {
 				Type:     schema.TypeSet,
 				Optional: true,
@@ -14107,6 +14286,12 @@ func ResourceEventDetailsSchema() *schema.Resource {
 				Computed: true,
 				Elem:     ResourceSeBgpPeerStateChangeDetailsSchema(),
 			},
+			"se_clf_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceSeClfEventDetailsSchema(),
+			},
 			"se_config_sedatastore_dl_fail": {
 				Type:     schema.TypeSet,
 				Optional: true,
@@ -14250,6 +14435,12 @@ func ResourceEventDetailsSchema() *schema.Resource {
 				Optional: true,
 				Computed: true,
 				Elem:     ResourceSeObjsyncPeerDownDetailsSchema(),
+			},
+			"se_old_hw_event_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceSeOldHwEventDetailsSchema(),
 			},
 			"se_pcap_mode_event_details": {
 				Type:     schema.TypeSet,
@@ -14466,6 +14657,12 @@ func ResourceEventDetailsSchema() *schema.Resource {
 				Optional: true,
 				Computed: true,
 				Elem:     ResourceSSLRevokedDetailsSchema(),
+			},
+			"supervisor_se_group_free_license_details": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceSupervisorSeGroupFreeLicenseDetailsSchema(),
 			},
 			"switchover_details": {
 				Type:     schema.TypeSet,
@@ -26147,6 +26344,231 @@ func ResourceMicroServiceMatchSchema() *schema.Resource {
 	}
 }
 
+func ResourceMsgLbApplicationServiceProfileSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"enable_transaction_logs": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "false",
+				ValidateFunc: validateBool,
+			},
+			"max_tcp_conn_per_client_per_server": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "1",
+				ValidateFunc: validateInteger,
+			},
+			"msg_lb_connection_log_interval": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "300",
+				ValidateFunc: validateInteger,
+			},
+			"session_binding_mode": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "MSG_LB_SESSION_BINDING_MODE_STICKY",
+				ForceNew: true,
+			},
+			"sticky_binding_profile": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceMsgLbApplicationServiceStickyBindingProfileSchema(),
+			},
+			"transaction_binding_profile": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceMsgLbApplicationServiceTransactionBindingProfileSchema(),
+			},
+		},
+	}
+}
+
+func ResourceMsgLbApplicationServiceStickyBindingProfileSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"session_unbind_on_response": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "true",
+				ValidateFunc: validateBool,
+			},
+			"session_unbind_timeout": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "30000",
+				ValidateFunc: validateInteger,
+			},
+			"sticky_unbind_timeout": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "0",
+				ValidateFunc: validateInteger,
+			},
+		},
+	}
+}
+
+func ResourceMsgLbApplicationServiceTransactionBindingProfileSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"session_unbind_on_response": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "false",
+				ValidateFunc: validateBool,
+			},
+			"session_unbind_timeout": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "120000",
+				ValidateFunc: validateInteger,
+			},
+		},
+	}
+}
+
+func ResourceMsgLbConnPoolConfigSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"idle_timeout_ms": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "0",
+				ValidateFunc: validateInteger,
+			},
+			"max_tcp_conn_per_server": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "0",
+				ValidateFunc: validateInteger,
+			},
+		},
+	}
+}
+
+func ResourceMsgLbStatsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"connpool_hits": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"connpool_misses": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"connpool_mux": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"interim": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateBool,
+			},
+			"servers": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Elem:     ResourceServerMsgStatsSchema(),
+			},
+			"total_bytes_rx": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"total_bytes_tx": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"total_messages_rx": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"total_messages_tx": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"transaction_hits": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"transaction_misses": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+		},
+	}
+}
+
+func ResourceMsgLbTransactionLogSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"connpool_disposition": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"latency_us": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"req_msg_len": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"resp_msg_len": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"server_ip_port": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"transaction_disposition": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"transaction_key": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
 func ResourceMustChecksInfoSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
@@ -27332,6 +27754,12 @@ func ResourceNuageSDNControllerSchema() *schema.Resource {
 func ResourceOAuthAppSettingsSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
+			"client_assertion": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceOIDCClientAssertionSchema(),
+			},
 			"client_id": {
 				Type:     schema.TypeString,
 				Required: true,
@@ -27343,16 +27771,51 @@ func ResourceOAuthAppSettingsSchema() *schema.Resource {
 				Sensitive:        true,
 				DiffSuppressFunc: suppressSensitiveFieldDiffs,
 			},
+			"client_secret_expires_at": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
 			"oidc_config": {
 				Type:     schema.TypeSet,
 				Optional: true,
 				Computed: true,
 				Elem:     ResourceOIDCConfigSchema(),
 			},
+			"registration_access_token": {
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				Sensitive:        true,
+				DiffSuppressFunc: suppressSensitiveFieldDiffs,
+			},
+			"registration_client_endpoint": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
 			"scopes": {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     &schema.Schema{Type: schema.TypeString},
+			},
+			"secret_rotation": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceOIDCSecretRotationSchema(),
+			},
+			"secret_set_at": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"token_endpoint_auth_method": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
 			},
 		},
 	}
@@ -27368,7 +27831,8 @@ func ResourceOAuthProfileSchema() *schema.Resource {
 			},
 			"authorization_endpoint": {
 				Type:     schema.TypeString,
-				Required: true,
+				Optional: true,
+				Computed: true,
 			},
 			"end_session_endpoint": {
 				Type:     schema.TypeString,
@@ -27418,12 +27882,22 @@ func ResourceOAuthProfileSchema() *schema.Resource {
 				Default:      "102400",
 				ValidateFunc: validateInteger,
 			},
+			"oidc_grant_types": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+			},
 			"pool_ref": {
 				Type:     schema.TypeString,
 				Optional: true,
 				Computed: true,
 			},
 			"redirect_uri": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"revocation_endpoint": {
 				Type:     schema.TypeString,
 				Optional: true,
 				Computed: true,
@@ -27439,7 +27913,18 @@ func ResourceOAuthProfileSchema() *schema.Resource {
 				Optional: true,
 				Computed: true,
 			},
+			"use_system_proxy": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateBool,
+			},
 			"userinfo_endpoint": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"username_claim": {
 				Type:     schema.TypeString,
 				Optional: true,
 				Computed: true,
@@ -27490,6 +27975,12 @@ func ResourceOAuthSettingsSchema() *schema.Resource {
 			"auth_profile_ref": {
 				Type:     schema.TypeString,
 				Required: true,
+			},
+			"reject_non_expiring_tokens": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "true",
+				ValidateFunc: validateBool,
 			},
 			"resource_server": {
 				Type:     schema.TypeSet,
@@ -27699,6 +28190,101 @@ func ResourceOCSPResponseInfoSchema() *schema.Resource {
 	}
 }
 
+func ResourceOIDCBearerAuthFailedDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"auth_profile": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"count": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"reasons": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
+func ResourceOIDCClientAssertionSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"audience": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Default:  "OIDC_CLIENT_ASSERTION_AUDIENCE_ISSUER",
+			},
+			"key_ref": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
+func ResourceOIDCClientAuthRejectedDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"auth_method": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"auth_profile": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"client_id": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"operation": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
+func ResourceOIDCClientSecretDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"auth_profile": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"client_id": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"days_left": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"reason": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
 func ResourceOIDCConfigSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
@@ -27724,6 +28310,69 @@ func ResourceOIDCConfigSchema() *schema.Resource {
 				Optional:     true,
 				Computed:     true,
 				ValidateFunc: validateBool,
+			},
+		},
+	}
+}
+
+func ResourceOIDCIdPUnreachableDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"auth_profile": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"operation": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"reason": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
+func ResourceOIDCSecretRotationSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"max_secret_age_days": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "0",
+				ValidateFunc: validateInteger,
+			},
+			"rotate_before_expiry_days": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Default:      "7",
+				ValidateFunc: validateInteger,
+			},
+		},
+	}
+}
+
+func ResourceOIDCSessionTerminatedDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"auth_profile": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"reason": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"user": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
 			},
 		},
 	}
@@ -31037,7 +31686,7 @@ func ResourceRemoteControllerSchema() *schema.Resource {
 			"enabled": {
 				Type:         schema.TypeString,
 				Optional:     true,
-				Default:      "false",
+				Computed:     true,
 				ValidateFunc: validateBool,
 			},
 			"password": {
@@ -34323,6 +34972,29 @@ func ResourceSeBootupPropertiesSchema() *schema.Resource {
 	}
 }
 
+func ResourceSeClfEventDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"clf_pool": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"clf_profile": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"server": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Computed: true,
+				Elem:     ResourceSeHmEventServerDetailsSchema(),
+			},
+		},
+	}
+}
+
 func ResourceSeDebugModeEventDetailSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
@@ -35935,6 +36607,28 @@ func ResourceSeObjsyncPeerDownDetailsSchema() *schema.Resource {
 	}
 }
 
+func ResourceSeOldHwEventDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"description": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"se_name": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"se_ref": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+		},
+	}
+}
+
 func ResourceSePcapModeEventDetailsSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
@@ -37522,6 +38216,11 @@ func ResourceSecureChannelTokenSchema() *schema.Resource {
 				Type:     schema.TypeString,
 				Required: true,
 			},
+			"purpose": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
 			"uuid": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -38253,6 +38952,60 @@ func ResourceServerIdSchema() *schema.Resource {
 	}
 }
 
+func ResourceServerMsgStatsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"avg_latency_us": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"bytes_rx": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"bytes_tx": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"msg_count_rx": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"msg_count_tx": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"orphan_count": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+			"server_ip_port": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"timeout_count": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateInteger,
+			},
+		},
+	}
+}
+
 func ResourceServerRuntimeSummarySchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
@@ -38819,6 +39572,11 @@ func ResourceSingleLicenseSchema() *schema.Resource {
 				Type:     schema.TypeList,
 				Optional: true,
 				Elem:     &schema.Schema{Type: schema.TypeString},
+			},
+			"license_token_hash": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
 			},
 			"license_type": {
 				Type:     schema.TypeString,
@@ -39686,6 +40444,35 @@ func ResourceSummarizedSubnetInfoSchema() *schema.Resource {
 			"network": {
 				Type:     schema.TypeString,
 				Required: true,
+			},
+		},
+	}
+}
+
+func ResourceSupervisorSeGroupFreeLicenseDetailsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"free_su_limit": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateFloat,
+			},
+			"se_group_name": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"se_group_uuid": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
+			"service_units_used": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateFloat,
 			},
 		},
 	}
@@ -47178,6 +47965,11 @@ func ResourceWafApplicationSignatureAppVersionSchema() *schema.Resource {
 func ResourceWafApplicationSignaturesSchema() *schema.Resource {
 	return &schema.Resource{
 		Schema: map[string]*schema.Schema{
+			"mode": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+			},
 			"provider_ref": {
 				Type:     schema.TypeString,
 				Optional: true,
