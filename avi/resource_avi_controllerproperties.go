@@ -435,6 +435,12 @@ func ResourceControllerPropertiesSchema() map[string]*schema.Schema {
 			Default:      "20",
 			ValidateFunc: validateInteger,
 		},
+		"oidc_controller_client_secret_job_period": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Default:      "24",
+			ValidateFunc: validateInteger,
+		},
 		"permission_scoped_shared_admin_networks": {
 			Type:         schema.TypeString,
 			Optional:     true,
@@ -587,7 +593,7 @@ func ResourceControllerPropertiesSchema() map[string]*schema.Schema {
 		"skip_beego_perf_collection": {
 			Type:         schema.TypeString,
 			Optional:     true,
-			Default:      "false",
+			Default:      "true",
 			ValidateFunc: validateBool,
 		},
 		"soft_min_mem_per_se_limit": {

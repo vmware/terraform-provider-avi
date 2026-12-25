@@ -12,7 +12,7 @@ import (
 
 func TestAVICustomIpamDnsProfileBasic(t *testing.T) {
 	resource.Test(t, resource.TestCase{
-		PreCheck:     func() { testAccPreCheck(t) },
+		PreCheck:     func() { testAccPreCheck(t); testAccUploadCustomIpamScript(t) },
 		Providers:    testAccProviders,
 		CheckDestroy: testAccCheckAVICustomIpamDnsProfileDestroy,
 		Steps: []resource.TestStep{

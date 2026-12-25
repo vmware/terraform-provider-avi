@@ -204,6 +204,10 @@ github.com/vmware/alb-sdk v0.0.0-20261029093038-9894418f5d70 h1:YMi7L/UZYZQi3hIz
 github.com/vmware/alb-sdk v0.0.0-20261029093038-9894418f5d70/go.mod h1:RcqxN7n+euGmHOOWJhcdrzELipifn0fhrLuY+ILatnk=
 github.com/vmware/alb-sdk v0.0.0-20261030100826-848ee4294a34 h1:hhoQopxZohx5Axbm8nXf711Iq+5q94xetzOjmI0L208=
 github.com/vmware/alb-sdk v0.0.0-20261030100826-848ee4294a34/go.mod h1:RcqxN7n+euGmHOOWJhcdrzELipifn0fhrLuY+ILatnk=
+github.com/vmware/alb-sdk v0.0.0-20261217070310-36c6b733f396 h1:SErgOV5H0acUsUM2U2xlDiw6itEgSoYrpQ2Tcgt/9gQ=
+github.com/vmware/alb-sdk v0.0.0-20261217070310-36c6b733f396/go.mod h1:znPnm4l1woy32yiXe8+igHmW0h/m11ukVZJprFp2cIE=
+github.com/vmware/alb-sdk v0.0.0-20261218092840-270a879e4d67 h1:vA9IJUsYw0iij67zb+Ocg0uuL2GELEZ/+dHO6QDJiKg=
+github.com/vmware/alb-sdk v0.0.0-20261218092840-270a879e4d67/go.mod h1:znPnm4l1woy32yiXe8+igHmW0h/m11ukVZJprFp2cIE=
 github.com/xanzy/ssh-agent v0.3.0 h1:wUMzuKtKilRgBAD1sUb8gOwwRr2FGoBVumcjoOACClI=
 github.com/xanzy/ssh-agent v0.3.0/go.mod h1:3s9xbODqPuuhK9JV1R321M/FlMZSBvE5aY6eAcqrDh0=
 github.com/zclconf/go-cty v1.1.0/go.mod h1:xnAOWiHeOqg2nWS62VtQ7pbOu17FtxJNW8RLEih+O3s=

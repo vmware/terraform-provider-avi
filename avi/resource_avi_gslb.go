@@ -117,7 +117,13 @@ func ResourceGslbSchema() map[string]*schema.Schema {
 		"short_probe_interval": {
 			Type:         schema.TypeString,
 			Optional:     true,
-			Default:      "30",
+			Default:      "15",
+			ValidateFunc: validateInteger,
+		},
+		"short_probe_interval_prior_to_maintenance_mode": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Computed:     true,
 			ValidateFunc: validateInteger,
 		},
 		"sites": {
