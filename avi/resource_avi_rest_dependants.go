@@ -362,7 +362,8 @@ func ResourceALBServicesUserSchema() *schema.Resource {
 			},
 			"email": {
 				Type:     schema.TypeString,
-				Required: true,
+				Optional: true,
+				Computed: true,
 			},
 			"managed_accounts": {
 				Type:     schema.TypeList,
