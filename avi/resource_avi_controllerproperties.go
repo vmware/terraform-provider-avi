@@ -593,7 +593,7 @@ func ResourceControllerPropertiesSchema() map[string]*schema.Schema {
 		"skip_beego_perf_collection": {
 			Type:         schema.TypeString,
 			Optional:     true,
-			Default:      "false",
+			Default:      "true",
 			ValidateFunc: validateBool,
 		},
 		"soft_min_mem_per_se_limit": {
