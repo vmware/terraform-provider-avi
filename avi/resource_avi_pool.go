@@ -9,6 +9,8 @@ import (
 	"log"
 	"strconv"
 
+	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -530,6 +532,30 @@ func suppressHostnameServerIPDiff(_ context.Context, d *schema.ResourceDiff, _ i
 	return nil
 }
 
+// hasNoServersInConfig returns true if the configuration has no servers blocks.
+// It returns false if the number of blocks is not known yet, for example when
+// it depends on a resource that has not been created.
+func hasNoServersInConfig(rawConfig cty.Value) bool {
+	if rawConfig.IsNull() || !rawConfig.IsKnown() {
+		return false
+	}
+	servers := rawConfig.GetAttr("servers")
+	return !servers.IsNull() && servers.IsKnown() && servers.LengthInt() == 0
+}
+
+// planRemovalOfAllServers plans an empty servers list when the last servers
+// block is removed from the configuration. The servers attribute is computed,
+// which suppressHostnameServerIPDiff needs, so the SDK would otherwise treat the
+// missing blocks as "keep the current value" and the plan would show no changes.
+func planRemovalOfAllServers(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	oldVal, _ := d.GetChange("servers")
+	oldList, _ := oldVal.([]interface{})
+	if len(oldList) == 0 || !hasNoServersInConfig(d.GetRawConfig()) {
+		return nil
+	}
+	return d.SetNew("servers", []interface{}{})
+}
+
 // extractIPAddr returns the addr string from a server's ip TypeSet value.
 func extractIPAddr(ipVal interface{}) string {
 	ipSet, ok := ipVal.(*schema.Set)
@@ -551,7 +577,7 @@ func resourceAviPool() *schema.Resource {
 		Update:        resourceAviPoolUpdate,
 		Delete:        resourceAviPoolDelete,
 		Schema:        ResourcePoolSchema(),
-		CustomizeDiff: suppressHostnameServerIPDiff,
+		CustomizeDiff: customdiff.Sequence(planRemovalOfAllServers, suppressHostnameServerIPDiff),
 		Importer: &schema.ResourceImporter{
 			State: ResourcePoolImporter,
 		},
@@ -606,6 +632,14 @@ func resourceAviPoolCreate(d *schema.ResourceData, meta interface{}) error {
 func resourceAviPoolUpdate(d *schema.ResourceData, meta interface{}) error {
 	var err error
 	s := ResourcePoolSchema()
+
+	// During apply the SDK again falls back to the prior value of a computed list
+	// that is planned to be empty, so the removal has to be repeated here.
+	if hasNoServersInConfig(d.GetRawConfig()) {
+		if err = d.Set("servers", []interface{}{}); err != nil {
+			return err
+		}
+	}
 
 	if ignoreServers, ok := d.GetOk("ignore_servers"); ok && ignoreServers.(bool) {
 		if servers, ok := d.GetOk("servers"); ok && ignoreServers.(bool) && servers != nil {
