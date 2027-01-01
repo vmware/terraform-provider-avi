@@ -115,6 +115,10 @@ func dataSourceAviSSLKeyAndCertificate() *schema.Resource {
 				Computed: true,
 				Elem:     ResourceOCSPResponseInfoSchema(),
 			},
+			"reuse_existing_key": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"skip_auto_chain": {
 				Type:     schema.TypeString,
 				Computed: true,
