@@ -27,6 +27,12 @@ func ResourceWafCRSSchema() map[string]*schema.Schema {
 			Required: true,
 			ForceNew: true,
 		},
+		"features": {
+			Type:     schema.TypeList,
+			Optional: true,
+			ForceNew: true,
+			Elem:     ResourceWafCRSFeatureInfoSchema(),
+		},
 		"files": {
 			Type:     schema.TypeList,
 			Optional: true,
@@ -55,6 +61,12 @@ func ResourceWafCRSSchema() map[string]*schema.Schema {
 			Optional: true,
 			Elem:     ResourceRoleFilterMatchLabelSchema(),
 		},
+		"migrations": {
+			Type:     schema.TypeList,
+			Optional: true,
+			ForceNew: true,
+			Elem:     ResourceWafCRSMigrationSchema(),
+		},
 		"name": {
 			Type:     schema.TypeString,
 			Required: true,
@@ -81,6 +93,12 @@ func ResourceWafCRSSchema() map[string]*schema.Schema {
 			Type:     schema.TypeString,
 			Optional: true,
 			Computed: true,
+			ForceNew: true,
+		},
+		"train": {
+			Type:     schema.TypeString,
+			Optional: true,
+			Default:  "WAF_CRS_TRAIN_3",
 			ForceNew: true,
 		},
 		"uuid": {

@@ -23,6 +23,11 @@ func dataSourceAviWafCRS() *schema.Resource {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
+			"features": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Elem:     ResourceWafCRSFeatureInfoSchema(),
+			},
 			"files": {
 				Type:     schema.TypeList,
 				Computed: true,
@@ -47,6 +52,11 @@ func dataSourceAviWafCRS() *schema.Resource {
 				Computed: true,
 				Elem:     ResourceRoleFilterMatchLabelSchema(),
 			},
+			"migrations": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Elem:     ResourceWafCRSMigrationSchema(),
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -69,6 +79,10 @@ func dataSourceAviWafCRS() *schema.Resource {
 			"tenant_ref": {
 				Type:     schema.TypeString,
 				Optional: true,
+				Computed: true,
+			},
+			"train": {
+				Type:     schema.TypeString,
 				Computed: true,
 			},
 			"uuid": {

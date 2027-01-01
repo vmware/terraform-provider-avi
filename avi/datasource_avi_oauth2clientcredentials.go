@@ -17,7 +17,15 @@ func dataSourceAviOAuth2ClientCredentials() *schema.Resource {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
+			"auth_server_layer": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"client_id": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
+			"client_name": {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
@@ -34,15 +42,36 @@ func dataSourceAviOAuth2ClientCredentials() *schema.Resource {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
+			"enable_secret_rotation": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
+			"enabled_components": {
+				Type:     schema.TypeList,
+				Computed: true,
+				Elem:     ResourceOAuth2ComponentSchema(),
+			},
+			"issuer_url": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Optional: true,
+				Computed: true,
+			},
+			"registered_at": {
+				Type:     schema.TypeString,
 				Computed: true,
 			},
 			"scopes": {
 				Type:     schema.TypeList,
 				Computed: true,
 				Elem:     &schema.Schema{Type: schema.TypeString},
+			},
+			"secret_rotated_at": {
+				Type:     schema.TypeString,
+				Computed: true,
 			},
 			"tenant_ref": {
 				Type:     schema.TypeString,

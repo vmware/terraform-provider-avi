@@ -20,9 +20,19 @@ func ResourceOAuth2ClientCredentialsSchema() map[string]*schema.Schema {
 			Optional: true,
 			Computed: true,
 		},
+		"auth_server_layer": {
+			Type:     schema.TypeString,
+			Optional: true,
+			Computed: true,
+		},
 		"client_id": {
 			Type:     schema.TypeString,
 			Required: true,
+		},
+		"client_name": {
+			Type:     schema.TypeString,
+			Optional: true,
+			Computed: true,
 		},
 		"client_secret": {
 			Type:             schema.TypeString,
@@ -42,14 +52,42 @@ func ResourceOAuth2ClientCredentialsSchema() map[string]*schema.Schema {
 			Optional: true,
 			Computed: true,
 		},
+		"enable_secret_rotation": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Computed:     true,
+			ValidateFunc: validateBool,
+		},
+		"enabled_components": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem:     ResourceOAuth2ComponentSchema(),
+		},
+		"issuer_url": {
+			Type:     schema.TypeString,
+			Optional: true,
+			Computed: true,
+		},
 		"name": {
 			Type:     schema.TypeString,
 			Required: true,
+		},
+		"registered_at": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Computed:     true,
+			ValidateFunc: validateInteger,
 		},
 		"scopes": {
 			Type:     schema.TypeList,
 			Optional: true,
 			Elem:     &schema.Schema{Type: schema.TypeString},
+		},
+		"secret_rotated_at": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Computed:     true,
+			ValidateFunc: validateInteger,
 		},
 		"tenant_ref": {
 			Type:     schema.TypeString,
