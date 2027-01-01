@@ -86,7 +86,7 @@ func ResourceUserSchema() map[string]*schema.Schema {
 		"local_password_managed_externally": {
 			Type:         schema.TypeString,
 			Optional:     true,
-			Default:      "false",
+			Computed:     true,
 			ValidateFunc: validateBool,
 		},
 		"logged_in": {

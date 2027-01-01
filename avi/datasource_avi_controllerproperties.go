@@ -296,6 +296,15 @@ func dataSourceAviControllerProperties() *schema.Resource {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
+			"oauth2_client_secret_rotation_policy": {
+				Type:     schema.TypeSet,
+				Computed: true,
+				Elem:     ResourceOAuth2ClientSecretRotationPolicySchema(),
+			},
+			"oidc_controller_client_secret_job_period": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"permission_scoped_shared_admin_networks": {
 				Type:     schema.TypeString,
 				Computed: true,

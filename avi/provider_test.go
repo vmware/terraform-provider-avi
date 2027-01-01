@@ -12,8 +12,12 @@
 package avi
 
 import (
+	"crypto/rand"
+	"math/big"
 	"os"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -138,5 +142,112 @@ func testAccPreCheck(t *testing.T) {
 
 	if err != nil {
 		t.Fatalf("%+v", err)
+	}
+}
+
+// testAccPasswordPlaceholder is the password text in the generated test configs of the test
+// user. It is replaced by a generated password before the config is used.
+const testAccPasswordPlaceholder = "var.AVI_PASSWORD"
+
+// testAccTestPassword is generated once per test run, so no password is stored in the repo.
+var testAccTestPassword = testAccRandomPassword()
+
+// testAccFillTestPassword replaces the password placeholder in a test config.
+func testAccFillTestPassword(config string) string {
+	return strings.ReplaceAll(config, testAccPasswordPlaceholder, testAccTestPassword)
+}
+
+// testAccRandomPassword returns a 16 character password that meets the controller
+// password policy. The special characters are the controller's allowed ones, minus
+// $ and % so the value is safe inside a Terraform string.
+func testAccRandomPassword() string {
+	sets := []string{
+		"abcdefghijklmnopqrstuvwxyz",
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+		"0123456789",
+		"!@#^&*()~",
+	}
+	all := strings.Join(sets, "")
+	pw := make([]byte, 0, 16)
+	for _, s := range sets {
+		pw = append(pw, s[testAccRandomInt(len(s))])
+	}
+	for len(pw) < 16 {
+		pw = append(pw, all[testAccRandomInt(len(all))])
+	}
+	for i := len(pw) - 1; i > 0; i-- {
+		j := testAccRandomInt(i + 1)
+		pw[i], pw[j] = pw[j], pw[i]
+	}
+	return string(pw)
+}
+
+func testAccRandomInt(n int) int {
+	v, err := rand.Int(rand.Reader, big.NewInt(int64(n)))
+	if err != nil {
+		panic(err)
+	}
+	return int(v.Int64())
+}
+
+// testAccNewSession logs in to the controller as the given user.
+func testAccNewSession(username, password string) (*clients.AviClient, error) {
+	return clients.NewAviClient(
+		os.Getenv("AVI_CONTROLLER"), username,
+		session.SetPassword(password),
+		session.SetTenant("admin"),
+		session.SetVersion(os.Getenv("AVI_VERSION")),
+		session.SetInsecure)
+}
+
+// testAccDeleteUserIfExists deletes the named user, left behind by an earlier run that was
+// stopped before it could clean up. It does nothing if the user does not exist.
+func testAccDeleteUserIfExists(t *testing.T, name string) {
+	client, err := testAccNewSession(os.Getenv("AVI_USERNAME"), os.Getenv("AVI_PASSWORD"))
+	if err != nil {
+		t.Fatalf("login to the controller failed: %v", err)
+	}
+	var res map[string]interface{}
+	if err := client.AviSession.Get("api/user?name="+name, &res); err != nil {
+		t.Fatalf("looking up user %s failed: %v", name, err)
+	}
+	results, _ := res["results"].([]interface{})
+	for _, r := range results {
+		obj, _ := r.(map[string]interface{})
+		uuid, _ := obj["uuid"].(string)
+		if uuid == "" {
+			continue
+		}
+		if err := client.AviSession.Delete("api/user/" + uuid); err != nil {
+			t.Fatalf("deleting leftover user %s failed: %v", name, err)
+		}
+	}
+}
+
+// testAccUploadCustomIpamScript uploads the script that the custom IPAM test profile points to
+// (controller://ipamdnsscripts/my_custom_ipam.py). The controller rejects a CUSTOM_DNS profile
+// if that file is not already on the controller.
+func testAccUploadCustomIpamScript(t *testing.T) {
+	dir, err := os.MkdirTemp("", "ipamdnsscript")
+	if err != nil {
+		t.Fatalf("cannot create temp dir: %v", err)
+	}
+	defer os.RemoveAll(dir)
+	script := filepath.Join(dir, "my_custom_ipam.py")
+	body := "def usable_domains(user_string, cloud_info=None):\n    return []\n"
+	if err := os.WriteFile(script, []byte(body), 0600); err != nil {
+		t.Fatalf("cannot write script: %v", err)
+	}
+	f, err := os.Open(script)
+	if err != nil {
+		t.Fatalf("cannot open script: %v", err)
+	}
+	defer f.Close()
+	client, err := testAccNewSession(os.Getenv("AVI_USERNAME"), os.Getenv("AVI_PASSWORD"))
+	if err != nil {
+		t.Fatalf("cannot open session to controller: %v", err)
+	}
+	if err := client.AviSession.PostMultipartRequest("POST", "ipamdnsscripts", f); err != nil {
+		t.Fatalf("cannot upload custom IPAM script: %v", err)
 	}
 }

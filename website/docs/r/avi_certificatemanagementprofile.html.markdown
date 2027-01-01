@@ -31,6 +31,7 @@ The following arguments are supported:
 * `run_script_ref` - (Required) Alert script config object for certificate management profile. It is a reference to an object of type alertscriptconfig. Field introduced in 20.1.3. Allowed with any value in enterprise, essentials, basic, enterprise with cloud services edition. 
 * `configpb_attributes` - (Optional) Protobuf versioning for config pbs. Field introduced in 21.1.1. Allowed with any value in enterprise, essentials, basic, enterprise with cloud services edition. 
 * `markers` - (Optional) List of labels to be used for granular rbac. Field introduced in 20.1.6. Allowed with any value in enterprise, essentials, basic, enterprise with cloud services edition. 
+* `pki_profile_ref` - (Optional) Reference to the pki profile containing ca certificates used by the certificate renewal control script. If no value is passed, the system trust store is passed to the script. It is a reference to an object of type pkiprofile. Field introduced in 32.1.6. Allowed with any value in enterprise, essentials, basic, enterprise with cloud services edition. 
 * `script_params` - (Optional) Allowed with any value in enterprise, essentials, basic, enterprise with cloud services edition. 
 * `tenant_ref` - (Optional) It is a reference to an object of type tenant. Allowed with any value in enterprise, essentials, basic, enterprise with cloud services edition. 
 

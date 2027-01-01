@@ -144,6 +144,12 @@ func ResourceSSLKeyAndCertificateSchema() map[string]*schema.Schema {
 			Computed: true,
 			Elem:     ResourceOCSPResponseInfoSchema(),
 		},
+		"reuse_existing_key": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Computed:     true,
+			ValidateFunc: validateBool,
+		},
 		"skip_auto_chain": {
 			Type:         schema.TypeString,
 			Optional:     true,

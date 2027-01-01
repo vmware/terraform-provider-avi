@@ -9,6 +9,7 @@ import (
 	"log"
 	"strconv"
 
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -450,7 +451,22 @@ func ResourcePoolSchema() map[string]*schema.Schema {
 // records — one per resolved IP. Without this hook Terraform would perpetually
 // try to revert those controller-managed IPs back to the user-configured
 // values on every subsequent plan.
+//
+// It also plans an empty servers list when the config has no servers blocks and
+// ignore_servers is false, because servers is Computed and the SDK would
+// otherwise keep the old servers.
 func suppressHostnameServerIPDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	// With no servers blocks and ignore_servers known to be false, plan an
+	// empty list. If ignore_servers is true or unknown, leave servers alone.
+	if raw := d.GetRawConfig(); poolConfigHasNoServers(raw) {
+		ign := raw.GetAttr("ignore_servers")
+		if ign.IsKnown() && (ign.IsNull() || ign.False()) {
+			if old, _ := d.GetChange("servers"); len(old.([]interface{})) > 0 {
+				return d.SetNew("servers", []interface{}{})
+			}
+			return nil
+		}
+	}
 	if !d.HasChange("servers") {
 		return nil
 	}
@@ -565,9 +581,18 @@ func ResourcePoolImporter(d *schema.ResourceData, m interface{}) ([]*schema.Reso
 
 func ResourceAviPoolRead(d *schema.ResourceData, meta interface{}) error {
 	s := ResourcePoolSchema()
+	// A pool with no servers has no "servers" key in the response, so clear the
+	// old servers first; APIRead refills them when the response has servers.
+	oldServers := d.Get("servers")
+	if setErr := d.Set("servers", nil); setErr != nil {
+		log.Printf("[ERROR] ResourceAviPoolRead in clearing servers %v\n", setErr)
+	}
 	err := APIRead(d, meta, "pool", s)
 	if err != nil {
 		log.Printf("[ERROR] ResourceAviPoolRead in reading object %v\n", err)
+		if setErr := d.Set("servers", oldServers); setErr != nil {
+			log.Printf("[ERROR] ResourceAviPoolRead in restoring servers %v\n", setErr)
+		}
 	} else {
 		if ignoreServers, ok := d.GetOk("ignore_servers"); ok {
 			log.Printf("[DEBUG] ResourceAviPoolRead ignore_servers %v so clearing servers\n", ignoreServers)
@@ -620,6 +645,7 @@ func resourceAviPoolUpdate(d *schema.ResourceData, meta interface{}) error {
 		d.Set("servers", nil)
 		d.Set("ignore_servers", true)
 	} else {
+		clearServersIfNotConfigured(d)
 		err = APIUpdate(d, meta, "pool", s)
 		if err == nil {
 			err = ResourceAviPoolRead(d, meta)
@@ -627,6 +653,26 @@ func resourceAviPoolUpdate(d *schema.ResourceData, meta interface{}) error {
 	}
 
 	return err
+}
+
+// poolConfigHasNoServers reports whether the raw config is known and has no
+// servers blocks.
+func poolConfigHasNoServers(raw cty.Value) bool {
+	if raw.IsNull() || !raw.IsKnown() {
+		return false
+	}
+	srv := raw.GetAttr("servers")
+	return srv.IsKnown() && (srv.IsNull() || srv.LengthInt() == 0)
+}
+
+// clearServersIfNotConfigured empties servers when the config has no servers
+// blocks. servers is Computed, so d would otherwise still hold the old servers.
+func clearServersIfNotConfigured(d *schema.ResourceData) {
+	if poolConfigHasNoServers(d.GetRawConfig()) {
+		if err := d.Set("servers", nil); err != nil {
+			log.Printf("[ERROR] clearServersIfNotConfigured in clearing servers %v\n", err)
+		}
+	}
 }
 
 func resourceAviPoolDelete(d *schema.ResourceData, meta interface{}) error {

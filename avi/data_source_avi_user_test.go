@@ -11,11 +11,11 @@ import (
 
 func TestAVIDataSourceUserBasic(t *testing.T) {
 	resource.Test(t, resource.TestCase{
-		PreCheck:  func() { testAccPreCheck(t) },
+		PreCheck:  func() { testAccPreCheck(t); testAccDeleteUserIfExists(t, "test-tf-user") },
 		Providers: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAVIDSUserConfig,
+				Config: testAccFillTestPassword(testAccAVIDSUserConfig),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(
 						"avi_user.testUser", "name", "test-tf-user"),

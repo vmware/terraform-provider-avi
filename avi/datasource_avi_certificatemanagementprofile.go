@@ -24,6 +24,10 @@ func dataSourceAviCertificateManagementProfile() *schema.Resource {
 				Optional: true,
 				Computed: true,
 			},
+			"pki_profile_ref": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"run_script_ref": {
 				Type:     schema.TypeString,
 				Computed: true,

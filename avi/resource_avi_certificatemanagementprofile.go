@@ -25,6 +25,11 @@ func ResourceCertificateManagementProfileSchema() map[string]*schema.Schema {
 			Type:     schema.TypeString,
 			Required: true,
 		},
+		"pki_profile_ref": {
+			Type:     schema.TypeString,
+			Optional: true,
+			Computed: true,
+		},
 		"run_script_ref": {
 			Type:     schema.TypeString,
 			Required: true,

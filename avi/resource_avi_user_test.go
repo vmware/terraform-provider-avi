@@ -12,12 +12,12 @@ import (
 
 func TestAVIUserBasic(t *testing.T) {
 	resource.Test(t, resource.TestCase{
-		PreCheck:     func() { testAccPreCheck(t) },
+		PreCheck:     func() { testAccPreCheck(t); testAccDeleteUserIfExists(t, "test-tf-user") },
 		Providers:    testAccProviders,
 		CheckDestroy: testAccCheckAVIUserDestroy,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAVIUserConfig,
+				Config: testAccFillTestPassword(testAccAVIUserConfig),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAVIUserExists("avi_user.testUser"),
 					resource.TestCheckResourceAttr(
@@ -29,7 +29,7 @@ func TestAVIUserBasic(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccAVIUserupdatedConfig,
+				Config: testAccFillTestPassword(testAccAVIUserupdatedConfig),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAVIUserExists("avi_user.testUser"),
 					resource.TestCheckResourceAttr(
@@ -44,7 +44,7 @@ func TestAVIUserBasic(t *testing.T) {
 				ResourceName:      "avi_user.testUser",
 				ImportState:       true,
 				ImportStateVerify: false,
-				Config:            testAccAVIUserConfig,
+				Config:            testAccFillTestPassword(testAccAVIUserConfig),
 			},
 		},
 	})

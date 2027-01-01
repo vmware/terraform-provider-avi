@@ -91,6 +91,10 @@ func dataSourceAviGslb() *schema.Resource {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
+			"short_probe_interval_prior_to_maintenance_mode": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 			"sites": {
 				Type:     schema.TypeList,
 				Computed: true,
